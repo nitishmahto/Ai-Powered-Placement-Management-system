@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Powered Placement Management System - Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+  (function(){
+    try {
+      var s = JSON.parse(localStorage.getItem('smartats_session')||'null');
+      if(!s||!s.token||!s.user) window.location.replace('login.html');
+    } catch(_){ window.location.replace('login.html'); }
+  })();
+</script>
+
+<!-- ══════ SIDEBAR ══════ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon" aria-hidden="true">
+      <svg class="logo-mark" viewBox="0 0 48 48" fill="none" focusable="false">
+        <path d="M14 35L24 12L34 35" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M18.5 27H29.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+        <path d="M10.5 18.5C15 13.2 21.7 10.7 30.2 11.6C35.1 12.1 38.6 13.5 41.2 15.7" stroke="#DFF7FF" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="39.8" cy="15.5" r="2.8" fill="#FFFFFF"/>
+      </svg>
+    </div>
+    <div class="logo-text brand-title">
+      <div class="brand-name">AI Powered Placement</div>
+      <div class="brand-subtitle">Management System</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Overview</div>
+    <div class="nav-item active" onclick="showPanel('dashboard',this)">
+      <span class="nav-icon">⊞</span> Dashboard
+    </div>
+  </div>
+
+  <div class="sidebar-section" id="student-nav">
+    <div class="sidebar-section-label">Student Panel</div>
+    <div class="nav-item" onclick="showPanel('s-resume',this)">
+      <span class="nav-icon">📄</span> Resume Analyzer
+    </div>
+    <div class="nav-item" onclick="showPanel('s-jobs',this)">
+      <span class="nav-icon">💼</span> Job Listings
+      <span class="nav-badge" id="badge-jobs">12</span>
+    </div>
+    <div class="nav-item" onclick="showPanel('s-guidance',this)">
+      <span class="nav-icon">&#129517;</span> Career Guidance
+      <span class="nav-badge green">AI</span>
+    </div>
+    <div class="nav-item" onclick="showPanel('s-track',this)">
+      <span class="nav-icon">📍</span> Track Applications
+      <span class="nav-badge yellow" id="badge-applications">0</span>
+    </div>
+  </div>
+
+  <div class="sidebar-section" id="company-nav">
+    <div class="sidebar-section-label">Company / Recruiter</div>
+    <div class="nav-item" onclick="showPanel('r-skills',this)">
+      <span class="nav-icon">🎯</span> Required Skills
+    </div>
+    <div class="nav-item" onclick="showPanel('r-applicants',this)">
+      <span class="nav-icon">👥</span> Applicants List
+      <span class="nav-badge" id="badge-recruiter-applicants">0</span>
+    </div>
+    <div class="nav-item" onclick="showPanel('r-shortlist',this)">
+      <span class="nav-icon">✅</span> Shortlist / Reject
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">AI Features</div>
+    <div class="nav-item" onclick="showPanel('ai-chat',this)">
+      <span class="nav-icon">🤖</span> AI Assistant
+      <span class="nav-badge" style="background:#8b5cf6">New</span>
+    </div>
+    <div class="nav-item" onclick="showPanel('ai-interview',this)">
+      <span class="nav-icon">&#127908;</span> Interview Practice
+    </div>
+    <div class="nav-item" onclick="showPanel('jm-compare',this)">
+      <span class="nav-icon">⚡</span> ATS Comparison
+    </div>
+    <div class="nav-item" onclick="showPanel('jm-rank',this)">
+      <span class="nav-icon">🏆</span> Top Candidates
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Platform</div>
+    <div class="nav-item" onclick="showPanel('notifications',this)">
+      <span class="nav-icon">🔔</span> Notifications
+      <span class="nav-badge red" id="notificationsBadge" hidden>0</span>
+    </div>
+    <div class="nav-item" onclick="showPanel('admin',this)">
+      <span class="nav-icon">🛡</span> Admin Panel
+    </div>
+  </div>
+
+  <!-- Profile Badge (bottom) -->
+  <div class="sidebar-profile" id="sidebarProfile">
+    <div class="profile-avatar-wrap" onclick="toggleProfileDropdown(event)">
+      <div class="profile-avatar" id="sidebarAvatar">--</div>
+    </div>
+    <div class="profile-info">
+      <div class="profile-name" id="sidebarName">Loading...</div>
+      <div class="profile-email" id="sidebarEmail">Loading...</div>
+      <div class="profile-role" id="sidebarRole">Student</div>
+    </div>
+    <div class="profile-chevron" onclick="toggleProfileDropdown(event)">⌄</div>
+
+    <!-- Dropdown -->
+    <div class="profile-dropdown" id="profileDropdown" hidden>
+      <div class="pd-header">
+        <div class="pd-avatar" id="pdAvatar">--</div>
+        <div>
+          <div class="pd-name" id="pdName">Loading...</div>
+          <div class="pd-email" id="pdEmail">Loading...</div>
+        </div>
+      </div>
+      <div class="pd-divider"></div>
+      <button class="pd-item" onclick="openProfileModal()">✏️ Edit Profile</button>
+      <button class="pd-item" onclick="showPanel('notifications', null); closeProfileDropdown()">🔔 Notifications</button>
+      <button class="pd-item" onclick="showToast('Password reset email sent 📧'); closeProfileDropdown()">🔑 Change Password</button>
+      <div class="pd-divider"></div>
+      <button class="pd-item logout" onclick="handleLogout()">🚪 Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════ MAIN ══════ -->
+<div class="main">
+
+  <!-- ── DASHBOARD ── -->
+  <div class="panel active" id="panel-dashboard">
+    <div class="panel-header">
+      <div class="panel-title">Welcome back, <span id="dashWelcomeName">there</span> 👋</div>
+      <div class="panel-sub" id="dashWelcomeSub">Here's your career activity overview</div>
+    </div>
+    <div class="grid-4 mb-4">
+      <div class="stat-card">
+        <div style="font-size:24px;margin-bottom:8px">📄</div>
+        <div class="stat-value" id="dashResumeScoreValue" style="color:var(--accent2)">--</div>
+        <div class="stat-label">Resume Score</div>
+        <div class="stat-change" id="dashResumeScoreChange">Run your first analysis</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:24px;margin-bottom:8px">📨</div>
+        <div class="stat-value" id="dashAnalysisCount" style="color:var(--accent3)">--</div>
+        <div class="stat-label">Analyses Run</div>
+        <div class="stat-change" id="dashAnalysisCountMeta">Last 10 records</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:24px;margin-bottom:8px">🎯</div>
+        <div class="stat-value" id="dashAverageScore" style="color:var(--green)">--</div>
+        <div class="stat-label">Average Score</div>
+        <div class="stat-change" id="dashAverageScoreMeta">Rolling average</div>
+      </div>
+      <div class="stat-card">
+        <div style="font-size:24px;margin-bottom:8px">📞</div>
+        <div class="stat-value" id="dashBestScore" style="color:var(--yellow)">--</div>
+        <div class="stat-label">Best Score</div>
+        <div class="stat-change" id="dashBestScoreMeta">Best of recent history</div>
+      </div>
+    </div>
+    <div class="grid-3 mb-4">
+      <div class="card">
+        <div class="card-title">Resume Score</div>
+        <div class="score-ring-wrap">
+          <div class="score-ring">
+            <svg viewBox="0 0 140 140" width="140" height="140">
+              <circle cx="70" cy="70" r="58" fill="none" stroke="#1e2f50" stroke-width="10"/>
+              <circle id="dashResumeScoreRing" cx="70" cy="70" r="58" fill="none" stroke="url(#scoreGrad)" stroke-width="10" stroke-dasharray="364" stroke-dashoffset="364" stroke-linecap="round"/>
+              <defs><linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+            </svg>
+            <div class="score-ring-val"><span class="big" id="dashResumeScoreRingValue">--</span><span class="sm">/100</span></div>
+          </div>
+          <div style="text-align:center;margin-top:8px"><span class="badge badge-blue" id="dashResumeScoreBadge">No analysis yet</span></div>
+        </div>
+        <div class="section-divider"></div>
+        <div class="progress-row"><span class="progress-label">Keywords</span><div class="progress-bar"><div class="progress-fill" id="dashKeywordFill" style="width:0%;background:var(--accent2)"></div></div><span class="progress-val" id="dashKeywordValue" style="color:var(--accent2)">--</span></div>
+        <div class="progress-row"><span class="progress-label">Formatting</span><div class="progress-bar"><div class="progress-fill" id="dashFormatFill" style="width:0%;background:var(--accent3)"></div></div><span class="progress-val" id="dashFormatValue" style="color:var(--accent3)">--</span></div>
+        <div class="progress-row"><span class="progress-label">Experience</span><div class="progress-bar"><div class="progress-fill" id="dashExperienceFill" style="width:0%;background:var(--green)"></div></div><span class="progress-val" id="dashExperienceValue" style="color:var(--green)">--</span></div>
+        <div class="progress-row"><span class="progress-label">Skills Match</span><div class="progress-bar"><div class="progress-fill" id="dashSkillsFill" style="width:0%;background:var(--yellow)"></div></div><span class="progress-val" id="dashSkillsValue" style="color:var(--yellow)">--</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Latest Score Mix</div>
+        <div class="chart-container" style="height:200px">
+          <canvas id="statusChart"></canvas>
+          <div id="statusChartEmpty" style="display:none;height:100%;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:13px;padding:0 20px">Run Resume Analyzer to populate this chart.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="width:10px;height:10px;background:#3b82f6;border-radius:50%;flex-shrink:0"></span>Keywords <strong id="statusLegendKeywords">--</strong></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="width:10px;height:10px;background:#f59e0b;border-radius:50%;flex-shrink:0"></span>Format <strong id="statusLegendFormat">--</strong></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="width:10px;height:10px;background:#10b981;border-radius:50%;flex-shrink:0"></span>Experience <strong id="statusLegendExperience">--</strong></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span style="width:10px;height:10px;background:#ef4444;border-radius:50%;flex-shrink:0"></span>Skills <strong id="statusLegendSkills">--</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Latest Score Breakdown</div>
+        <div class="chart-container" style="height:200px">
+          <canvas id="matchChart"></canvas>
+          <div id="matchChartEmpty" style="display:none;height:100%;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:13px;padding:0 20px">Latest five-score breakdown will appear here.</div>
+        </div>
+        <div class="section-divider"></div>
+        <div id="matchChartSummary" style="color:var(--muted);font-size:13px;line-height:1.6">Run Resume Analyzer to view the latest five-score snapshot.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="flex-between mb-4">
+        <div class="card-title">Resume Score History</div>
+        <span class="badge badge-blue">Last 10 analyses</span>
+      </div>
+      <div class="chart-container" style="height:180px">
+        <canvas id="activityChart"></canvas>
+        <div id="activityChartEmpty" style="display:none;height:100%;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:13px;padding:0 20px">Run Resume Analyzer to see your progress here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESUME ANALYZER ── -->
+  <div class="panel" id="panel-s-resume">
+    <div class="panel-header">
+      <div class="panel-title">Resume <span>Analyzer</span></div>
+      <div class="panel-sub">AI-powered ATS optimization - powered by local Ollama AI</div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <div class="card mb-4">
+          <div class="flex-between mb-4">
+            <div class="card-title">Paste or Upload Resume</div>
+            <div class="resume-input-toolbar">
+              <input type="file" id="resumeFileInput" accept=".pdf,.docx,.txt,.md" hidden onchange="handleResumeUpload(event,'analyzer')">
+              <button class="btn btn-outline btn-sm" type="button" id="resumeUploadBtn" onclick="openResumeFilePicker('analyzer')">Upload Resume</button>
+              <button class="btn btn-danger btn-sm" type="button" id="resumeRemoveBtn" onclick="clearUploadedContent('analyzer')" hidden>Remove</button>
+            </div>
+          </div>
+          <textarea class="form-textarea" id="resumeTextInput" style="min-height:160px" placeholder="Paste your resume text here...&#10;&#10;Example:&#10;John Doe | john@email.com&#10;Skills: React, TypeScript, Node.js&#10;Experience: 2 years at XYZ Corp..."></textarea>
+          <div class="resume-upload-status" id="resumeUploadStatus">Supported formats: PDF, DOCX, TXT</div>
+          <div class="form-group" style="margin-top:14px">
+            <label class="form-label">Target Job Role (optional)</label>
+            <input class="form-input" id="targetRoleInput" placeholder="e.g. Frontend Developer, React Engineer, Data Analyst">
+          </div>
+          <button class="btn btn-primary w-full" id="analyzeBtn" onclick="runAIResumeAnalysis()">⚡ Analyze with AI</button>
+        </div>
+        <div class="card">
+          <div class="flex-between mb-4">
+            <div class="card-title">Score History</div>
+            <span class="badge badge-blue" id="resumeHistoryMeta">Waiting for first analysis</span>
+          </div>
+          <div class="chart-container" style="height:180px"><canvas id="resumeHistoryChart"></canvas></div>
+        </div>
+      </div>
+      <div>
+        <div class="card mb-4" id="resumeResultCard">
+          <div class="card-title">AI Analysis Results</div>
+          <div id="resumeResult" style="color:var(--muted);font-size:13.5px;padding:20px 0;text-align:center">
+            Paste your resume and click "Analyze with AI" to get your ATS score and suggestions.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── JOB LISTINGS ── -->
+  <div class="panel" id="panel-s-guidance">
+    <div class="panel-header">
+      <div class="panel-title">Career <span>Guidance</span></div>
+      <div class="panel-sub">AI guidance for students after 10th, 12th, diploma, or graduation with market-aware options.</div>
+    </div>
+    <div class="career-guidance-grid">
+      <div>
+        <div class="card mb-4">
+          <div class="flex-between mb-4">
+            <div class="card-title">Student Profile</div>
+            <span class="badge badge-green">Career Plan</span>
+          </div>
+          <div class="career-guidance-quick">
+            <button type="button" onclick="applyCareerGuidancePreset('after_10th')">After 10th</button>
+            <button type="button" onclick="applyCareerGuidancePreset('after_12th_science')">12th Science</button>
+            <button type="button" onclick="applyCareerGuidancePreset('after_12th_commerce')">12th Commerce</button>
+            <button type="button" onclick="applyCareerGuidancePreset('after_12th_arts')">12th Arts</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current Education Stage</label>
+            <select class="form-select" id="careerEducationStage">
+              <option value="after_10th">After 10th</option>
+              <option value="after_12th_science">After 12th Science</option>
+              <option value="after_12th_commerce">After 12th Commerce</option>
+              <option value="after_12th_arts">After 12th Arts / Humanities</option>
+              <option value="diploma">Diploma / Polytechnic</option>
+              <option value="undergraduate">Undergraduate</option>
+              <option value="graduate">Graduate</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Favorite Subjects</label>
+            <input class="form-input" id="careerFavoriteSubjects" placeholder="e.g. Maths, Biology, Accountancy, English">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Interests</label>
+            <textarea class="form-textarea" id="careerInterests" style="min-height:100px" placeholder="e.g. coding, design, machines, healthcare, business, teaching"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Strengths</label>
+            <textarea class="form-textarea" id="careerStrengths" style="min-height:100px" placeholder="e.g. problem solving, communication, creativity, patience, hands-on work"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Career Goal</label>
+            <textarea class="form-textarea" id="careerGoals" style="min-height:100px" placeholder="e.g. mujhe strong future scope chahiye, jaldi job chahiye, ya long-term professional career build karni hai"></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Preferred Work Style</label>
+              <select class="form-select" id="careerWorkStyle">
+                <option value="">Choose one</option>
+                <option value="Hands-on practical work">Hands-on practical work</option>
+                <option value="Creative and communication-heavy work">Creative and communication-heavy work</option>
+                <option value="Analytical and technical work">Analytical and technical work</option>
+                <option value="People-focused service work">People-focused service work</option>
+                <option value="Business and management work">Business and management work</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Budget / Constraint</label>
+              <select class="form-select" id="careerBudget">
+                <option value="">Prefer not to say</option>
+                <option value="Need low-cost path with faster employability">Need low-cost path with faster employability</option>
+                <option value="Can invest in a degree if returns are strong">Can invest in a degree if returns are strong</option>
+                <option value="Need scholarship-friendly or government-backed options">Need scholarship-friendly or government-backed options</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Extra Notes</label>
+            <textarea class="form-textarea" id="careerNotes" style="min-height:90px" placeholder="Optional: family preference, city limitation, exam pressure, preferred stream, etc."></textarea>
+          </div>
+          <button class="btn btn-primary w-full" id="careerGuidanceBtn" onclick="runCareerGuidance()">Generate Career Guidance</button>
+          <div class="career-guidance-status" id="careerGuidanceStatus">Example: I completed 10th, like maths and computers, and want a future-proof career with good demand.</div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between mb-4">
+            <div class="card-title">Saved Guidance</div>
+            <span class="badge badge-blue" id="careerGuidanceHistoryMeta">0 plans</span>
+          </div>
+          <div id="careerGuidanceHistoryList" class="career-guidance-history-list"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" id="careerGuidanceResultCard">
+          <div class="flex-between mb-4">
+            <div class="card-title">Career Insight</div>
+            <span class="badge badge-blue">India-focused</span>
+          </div>
+          <div id="careerGuidanceResult" class="career-guidance-empty">
+            Choose your stage, add your interests and strengths, then generate a career plan to see suggested paths, demand signals, and roadmap steps here.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-s-jobs">
+    <div class="panel-header flex-between">
+      <div>
+        <div class="panel-title">Job <span>Listings</span></div>
+        <div class="panel-sub" id="jobListingsSummary">Loading live job listings...</div>
+      </div>
+      <div class="flex-gap">
+        <input class="form-input" id="jobSearchInput" placeholder="🔍 Search jobs..." style="width:220px">
+        <select class="form-select" id="jobCategoryFilter" style="width:150px">
+          <option>All Categories</option><option>Frontend Dev</option><option>Backend Dev</option><option>Full Stack</option><option>Data Science</option>
+        </select>
+      </div>
+    </div>
+    <div id="job-list"></div>
+  </div>
+
+  <!-- ── TRACK APPLICATIONS ── -->
+  <div class="panel" id="panel-s-track">
+    <div class="panel-header">
+      <div class="panel-title">Track <span>Applications</span></div>
+      <div class="panel-sub" id="applicationsSummary">Monitor your real application activity here</div>
+    </div>
+    <div class="grid-4 mb-4">
+      <div class="stat-card"><div class="stat-value" id="trackTotalApplied" style="color:var(--accent)">0</div><div class="stat-label">Total Applied</div></div>
+      <div class="stat-card"><div class="stat-value" id="trackInReview" style="color:var(--yellow)">0</div><div class="stat-label">In Review</div></div>
+      <div class="stat-card"><div class="stat-value" id="trackShortlisted" style="color:var(--green)">0</div><div class="stat-label">Shortlisted</div></div>
+      <div class="stat-card"><div class="stat-value" id="trackRejected" style="color:var(--red)">0</div><div class="stat-label">Rejected</div></div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-title mb-4">Application Pipeline</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Company</th><th>Role</th><th>Applied</th><th>Status</th><th>Interview</th><th>Action</th></tr></thead>
+          <tbody id="applicationsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" id="applicationTimelineTitle">Application Timeline</div>
+        <div class="timeline mt-4" id="applicationTimeline"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Upcoming Interviews</div>
+        <div id="upcomingInterviews" style="display:flex;flex-direction:column;gap:12px;margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── REQUIRED SKILLS ── -->
+  <div class="panel" id="panel-r-skills">
+    <div class="panel-header flex-between">
+      <div><div class="panel-title">Required <span>Skills</span></div><div class="panel-sub">Manage skill requirements for your job postings</div></div>
+      <button class="btn btn-primary" onclick="showToast('New job posting form opened')">+ Post New Job</button>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Current Job Postings</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px">
+            <div class="flex-between mb-4"><div style="font-weight:600">Frontend Developer</div><span class="badge badge-green">Active</span></div>
+            <div><span class="skill-tag">React</span><span class="skill-tag">TypeScript</span><span class="skill-tag">CSS3</span><span class="skill-tag">GraphQL</span></div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-outline btn-sm">Edit Skills</button><button class="btn btn-outline btn-sm">24 Applicants</button></div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px">
+            <div class="flex-between mb-4"><div style="font-weight:600">Data Scientist</div><span class="badge badge-yellow">Review</span></div>
+            <div><span class="skill-tag">Python</span><span class="skill-tag">ML</span><span class="skill-tag">TensorFlow</span><span class="skill-tag">SQL</span></div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-outline btn-sm">Edit Skills</button><button class="btn btn-outline btn-sm">18 Applicants</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Add / Edit Required Skills</div>
+        <div class="form-group"><label class="form-label">Job Title</label><select class="form-select"><option>Frontend Developer</option><option>Data Scientist</option></select></div>
+        <div class="form-group"><label class="form-label">Required Skills (comma separated)</label><input class="form-input" value="React, TypeScript, CSS3, GraphQL, Git"></div>
+        <div class="form-group"><label class="form-label">Minimum Experience</label><select class="form-select"><option>0-1 Years (Fresher)</option><option>1-3 Years</option><option>3-5 Years</option></select></div>
+        <div class="form-group"><label class="form-label">Min ATS Score</label><input class="form-input" type="number" value="70" min="0" max="100"></div>
+        <button class="btn btn-primary w-full" onclick="showToast('Skills updated! ✅')">Save Requirements</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── APPLICANTS LIST ── -->
+  <div class="panel" id="panel-r-applicants">
+    <div class="panel-header flex-between">
+      <div><div class="panel-title">Applicants <span>List</span></div><div class="panel-sub">24 applicants across active job postings</div></div>
+      <div class="flex-gap">
+        <select class="form-select" style="width:180px"><option>All Jobs</option><option>Frontend Developer</option><option>Data Scientist</option></select>
+        <select class="form-select" style="width:140px"><option>All Status</option><option>Applied</option><option>Shortlisted</option></select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Candidate</th><th>Role</th><th>ATS Score</th><th>Experience</th><th>Applied</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><div style="font-weight:600">Arjun Kumar</div><div style="font-size:11px;color:var(--muted)">IIT Delhi · CS</div></td><td>Frontend Dev</td><td><strong style="color:var(--green)">91%</strong></td><td>2 years</td><td>Mar 20</td><td><span class="badge badge-green">Shortlisted</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+            <tr><td><div style="font-weight:600">Priya Sharma</div><div style="font-size:11px;color:var(--muted)">NIT Trichy · IT</div></td><td>Frontend Dev</td><td><strong style="color:var(--accent2)">85%</strong></td><td>1 year</td><td>Mar 19</td><td><span class="badge badge-yellow">In Review</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+            <tr><td><div style="font-weight:600">Rahul Singh</div><div style="font-size:11px;color:var(--muted)">BITS Pilani · CS</div></td><td>Data Scientist</td><td><strong style="color:var(--accent3)">78%</strong></td><td>3 years</td><td>Mar 18</td><td><span class="badge badge-yellow">In Review</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+            <tr><td><div style="font-weight:600">Sneha Patel</div><div style="font-size:11px;color:var(--muted)">VIT Vellore</div></td><td>Frontend Dev</td><td><strong style="color:var(--yellow)">72%</strong></td><td>Fresher</td><td>Mar 17</td><td><span class="badge badge-blue">Applied</span></td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SHORTLIST ── -->
+  <div class="panel" id="panel-r-shortlist">
+    <div class="panel-header"><div class="panel-title">Shortlist / <span>Reject</span></div><div class="panel-sub">Review candidates and make final decisions</div></div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'sl-pending')">Pending Review</div>
+      <div class="tab" onclick="switchTab(this,'sl-shortlisted')">Shortlisted</div>
+      <div class="tab" onclick="switchTab(this,'sl-rejected')">Rejected</div>
+    </div>
+    <div id="sl-pending">
+      <div class="candidate-card"><div class="c-avatar" style="background:linear-gradient(135deg,#3b82f6,#06b6d4)">PS</div><div class="c-info"><div class="c-name">Priya Sharma</div><div class="c-role">Frontend Dev · NIT Trichy · 1yr exp</div><div style="margin-top:6px"><span class="skill-tag match" style="font-size:11px">React</span><span class="skill-tag miss" style="font-size:11px">GraphQL</span></div></div><div class="c-score"><div class="c-score-val" style="color:var(--accent2)">85%</div><div style="font-size:11px;color:var(--muted)">ATS</div></div><div class="c-actions"><button class="btn btn-success btn-sm" onclick="showToast('Priya shortlisted! ✅')">✓ Shortlist</button><button class="btn btn-danger btn-sm" onclick="showToast('Priya rejected')">✗ Reject</button></div></div>
+      <div class="candidate-card"><div class="c-avatar" style="background:linear-gradient(135deg,#8b5cf6,#3b82f6)">RS</div><div class="c-info"><div class="c-name">Rahul Singh</div><div class="c-role">Data Scientist · BITS · 3yr exp</div><div style="margin-top:6px"><span class="skill-tag match" style="font-size:11px">Python</span><span class="skill-tag miss" style="font-size:11px">TensorFlow</span></div></div><div class="c-score"><div class="c-score-val" style="color:var(--accent3)">78%</div><div style="font-size:11px;color:var(--muted)">ATS</div></div><div class="c-actions"><button class="btn btn-success btn-sm" onclick="showToast('Rahul shortlisted! ✅')">✓ Shortlist</button><button class="btn btn-danger btn-sm" onclick="showToast('Rahul rejected')">✗ Reject</button></div></div>
+    </div>
+    <div id="sl-shortlisted" style="display:none"><div class="candidate-card"><div class="c-avatar" style="background:linear-gradient(135deg,#10b981,#06b6d4)">AK</div><div class="c-info"><div class="c-name">Arjun Kumar</div><div class="c-role">Frontend Dev · IIT Delhi · 2yr exp</div></div><div class="c-score"><div class="c-score-val" style="color:var(--green)">91%</div></div><span class="badge badge-green">Shortlisted</span></div></div>
+    <div id="sl-rejected" style="display:none"><div class="candidate-card"><div class="c-avatar" style="background:linear-gradient(135deg,#6b7280,#374151)">AV</div><div class="c-info"><div class="c-name">Amit Verma</div><div class="c-role">Data Scientist · DTU · 1yr exp</div></div><div class="c-score"><div class="c-score-val" style="color:var(--red)">58%</div></div><span class="badge badge-red">Rejected</span></div></div>
+  </div>
+
+  <!-- ── AI ASSISTANT ── -->
+  <div class="panel" id="panel-ai-chat">
+    <div class="panel-header">
+      <div class="panel-title">AI <span>Assistant</span></div>
+      <div class="panel-sub">Powered by local Ollama AI - career advice, resume tips, interview prep</div>
+    </div>
+    <div class="ai-chat-wrap">
+      <div class="ai-chat-messages" id="aiMessages">
+        <div class="ai-msg ai">
+          <div class="ai-avatar">🤖</div>
+          <div class="ai-bubble">
+            Hi! I'm your AI Powered Placement Management System AI Assistant. I can help you with:<br><br>
+            • <strong>Resume tips</strong> - improve your ATS score<br>
+            • <strong>Interview prep</strong> - common questions and strong answers<br>
+            • <strong>Career advice</strong> - job search strategy and planning<br>
+            • <strong>Skill gap analysis</strong> - what to learn for your target role<br><br>
+            What would you like help with today?
+          </div>
+        </div>
+      </div>
+      <div class="ai-chat-input-wrap">
+        <div class="ai-quick-btns">
+          <button onclick="sendQuickMsg('How can I improve my resume for ATS screening?')">📄 Resume Tips</button>
+          <button onclick="sendQuickMsg('How should I prepare for technical and HR interviews?')">🎯 Interview Prep</button>
+          <button onclick="sendQuickMsg('Which skills should a React developer learn to get hired faster?')">💡 Skill Advice</button>
+          <button onclick="sendQuickMsg('Give me a job search plan for a fresher starting this month.')">🔍 Job Search</button>
+        </div>
+        <div class="ai-voice-controls">
+          <div class="ai-voice-status" id="aiVoiceStatus">Voice assistant ready.</div>
+          <div class="ai-voice-buttons">
+            <label class="ai-voice-lang" for="aiVoiceLang">
+              <span>Language</span>
+              <select id="aiVoiceLang" onchange="handleVoiceLanguageChange()">
+                <option value="hi-IN" selected>Hindi / Hinglish</option>
+                <option value="en-IN">English</option>
+              </select>
+            </label>
+            <button class="ai-voice-icon-btn" id="aiVoiceReplyBtn" type="button" onclick="toggleVoiceReply()" title="Toggle voice reply" aria-label="Toggle voice reply">🔊</button>
+            <button class="ai-voice-icon-btn mic" id="aiMicBtn" type="button" onclick="toggleVoiceInput()" title="Start voice input" aria-label="Start voice input">🎙</button>
+            <button class="ai-voice-icon-btn stop" id="aiStopVoiceBtn" type="button" onclick="stopVoiceReply()" title="Stop voice reply" aria-label="Stop voice reply" hidden>⏹</button>
+          </div>
+        </div>
+        <div class="ai-input-row">
+          <textarea class="ai-input" id="aiInput" placeholder="Ask anything about careers, resumes, interviews, or job search..." rows="1" onkeydown="aiEnterSend(event)"></textarea>
+          <button class="ai-send-btn" id="aiSendBtn" onclick="sendAiMessage()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ATS COMPARISON ── -->
+  <div class="panel" id="panel-ai-interview">
+    <div class="panel-header">
+      <div class="panel-title">AI <span>Interview Practice</span></div>
+      <div class="panel-sub">Sharpen your interview skills with AI-led mock interviews and instant feedback.</div>
+    </div>
+    <div class="tabs interview-practice-tabs">
+      <div class="tab active" onclick="switchInterviewPracticeTab(this,'start')">Start New Interview</div>
+      <div class="tab" onclick="switchInterviewPracticeTab(this,'history')">Interview History</div>
+    </div>
+
+    <div id="interviewPracticeStart" class="interview-pane">
+      <div class="grid-2">
+        <div>
+          <div class="card mb-4">
+            <div class="card-title">Core Configuration</div>
+            <div class="form-group">
+              <label class="form-label">Target Role</label>
+              <input class="form-input" id="interviewTargetRole" placeholder="e.g. Senior Product Manager, Java Developer">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Interview Focus</label>
+              <select class="form-select" id="interviewFocus">
+                <option>Behavioral Questions</option>
+                <option>Technical Questions</option>
+                <option>HR Questions</option>
+                <option>System Design</option>
+                <option>General Mix</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Duration (minutes)</label>
+              <select class="form-select" id="interviewDuration">
+                <option value="5">5 minutes</option>
+                <option value="10">10 minutes</option>
+                <option value="15" selected>15 minutes</option>
+                <option value="20">20 minutes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Specific Skills (optional)</label>
+              <input class="form-input" id="interviewSkills" placeholder="e.g. React, Python, AWS">
+            </div>
+            <div class="section-divider"></div>
+            <div class="card-title" style="font-size:14px">Tailor to a Job (optional)</div>
+            <div class="form-group">
+              <label class="form-label">Job Description</label>
+              <textarea class="form-textarea" id="interviewJobDescription" style="min-height:130px" placeholder="Paste the job description here..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Job Posting URL</label>
+              <input class="form-input" id="interviewJobUrl" placeholder="https://company.com/careers/job-123">
+            </div>
+            <button class="btn btn-primary w-full" id="startInterviewBtn" onclick="startAiInterviewPractice()">Start My Interview</button>
+          </div>
+
+          <div class="card">
+            <div class="flex-between mb-4">
+              <div class="card-title">Live Interview</div>
+              <span class="badge badge-blue" id="interviewLiveBadge">Waiting to start</span>
+            </div>
+            <div id="interviewPracticeEmpty" class="interview-empty-state">
+              Start a new interview to see AI questions, answer coaching, and final feedback here.
+            </div>
+            <div id="interviewPracticeLive" hidden>
+              <div class="interview-session-meta" id="interviewSessionMeta"></div>
+              <div class="interview-transcript" id="interviewTranscript"></div>
+              <div class="form-group" style="margin-top:16px">
+                <label class="form-label">Your Answer</label>
+                <textarea class="form-textarea" id="interviewAnswerInput" style="min-height:130px" placeholder="Type your interview answer here..."></textarea>
+              </div>
+              <div class="interview-action-row">
+                <button class="btn btn-primary" id="submitInterviewAnswerBtn" onclick="submitAiInterviewAnswer()">Submit Answer</button>
+                <button class="btn btn-outline" id="finishInterviewBtn" onclick="finishAiInterviewPractice()">Finish Interview</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">Session Snapshot</div>
+            <div class="interview-stat-grid">
+              <div class="interview-stat-card"><span>Target Role</span><strong id="interviewSummaryRole">--</strong></div>
+              <div class="interview-stat-card"><span>Focus</span><strong id="interviewSummaryFocus">--</strong></div>
+              <div class="interview-stat-card"><span>Progress</span><strong id="interviewSummaryProgress">0 / 0</strong></div>
+              <div class="interview-stat-card"><span>Average Score</span><strong id="interviewSummaryScore">--</strong></div>
+            </div>
+            <div class="section-divider"></div>
+            <div class="form-label">Latest Feedback</div>
+            <div class="interview-feedback-box" id="interviewLatestFeedback">Answer an interview question to receive AI coaching feedback.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="interviewPracticeHistory" class="interview-pane" hidden>
+      <div class="card">
+        <div class="flex-between mb-4">
+          <div class="card-title">Interview History</div>
+          <span class="badge badge-blue" id="interviewHistoryMeta">0 sessions</span>
+        </div>
+        <div id="interviewHistoryList" class="interview-history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-jm-compare">
+    <div class="panel-header"><div class="panel-title">Smart ATS <span>Comparison</span></div><div class="panel-sub">AI-powered resume vs job description matching</div></div>
+    <div class="ats-compare-grid mb-4">
+      <div class="card"><div class="ats-col-label">📄 Paste Your Resume</div>
+        <div class="resume-input-toolbar" style="justify-content:flex-end;margin:-2px 0 10px">
+          <input type="file" id="cmpResumeFileInput" accept=".pdf,.docx,.txt,.md" hidden onchange="handleResumeUpload(event,'compare')">
+          <button class="btn btn-outline btn-sm" type="button" id="cmpResumeUploadBtn" onclick="openResumeFilePicker('compare')">Upload Resume</button>
+          <button class="btn btn-danger btn-sm" type="button" id="cmpResumeRemoveBtn" onclick="clearUploadedContent('compare')" hidden>Remove</button>
+        </div>
+        <textarea class="form-textarea" id="cmpResume" style="min-height:160px" placeholder="Paste your resume text here..."></textarea>
+        <div class="resume-upload-status" id="cmpResumeUploadStatus">Upload the same resume here to compare against a job description.</div>
+      </div>
+      <div class="card"><div class="ats-col-label">💼 Paste or Upload Job Description</div>
+        <div class="resume-input-toolbar" style="justify-content:flex-end;margin:-2px 0 10px">
+          <input type="file" id="cmpJDFileInput" accept=".pdf,.docx,.txt,.md" hidden onchange="handleResumeUpload(event,'jobdesc')">
+          <button class="btn btn-outline btn-sm" type="button" id="cmpJDUploadBtn" onclick="openResumeFilePicker('jobdesc')">Upload Job Description</button>
+          <button class="btn btn-danger btn-sm" type="button" id="cmpJDRemoveBtn" onclick="clearUploadedContent('jobdesc')" hidden>Remove</button>
+        </div>
+        <textarea class="form-textarea" id="cmpJD" style="min-height:160px" placeholder="Paste the job description here..."></textarea>
+        <div class="resume-upload-status" id="cmpJDUploadStatus">Supported formats: PDF, DOCX, TXT</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-bottom:24px">
+      <button class="btn btn-primary" id="compareBtn" style="padding:13px 36px;font-size:15px" onclick="runAtsComparison()">Compare</button>
+    </div>
+    <div id="ats-result">
+      <div class="grid-3 mb-4">
+        <div class="card" style="text-align:center">
+          <div class="card-title">Match Percentage</div>
+          <div class="ats-score-big" style="color:var(--accent2);margin:12px 0" id="cmpOverall">—</div>
+          <span class="badge badge-blue" id="cmpVerdict">Run comparison</span>
+          <div style="margin-top:16px">
+            <div class="progress-bar" style="height:10px"><div class="progress-fill" id="cmpProgressFill" style="width:0%;background:var(--accent2)"></div></div>
+            <div id="cmpProgressLabel" style="font-size:12px;color:var(--muted);margin-top:8px">Paste both inputs to compare</div>
+          </div>
+        </div>
+        <div class="card" style="text-align:center"><div class="card-title">Matched Keywords</div><div class="ats-score-big" style="color:var(--green);margin:12px 0" id="cmpKeyword">—</div></div>
+        <div class="card" style="text-align:center"><div class="card-title">Missing Keywords</div><div class="ats-score-big" style="color:var(--red);margin:12px 0" id="cmpGap">—</div><span class="badge badge-yellow" id="cmpGapLabel">Keywords to add</span></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Keyword Analysis</div><div id="cmpSkills" style="color:var(--muted);font-size:13px;margin-top:8px">Run comparison to see matched and missing keywords.</div></div>
+        <div class="card">
+          <div class="card-title">AI Recommendations</div>
+          <div id="cmpRecommendation" style="color:var(--muted);font-size:13px;margin-top:8px">Run comparison to get a short recommendation paragraph.</div>
+          <div class="section-divider"></div>
+          <div id="cmpRecs" style="color:var(--muted);font-size:13px;margin-top:8px">Suggested improvements will appear here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOP CANDIDATES ── -->
+  <div class="panel" id="panel-jm-rank">
+    <div class="panel-header flex-between">
+      <div><div class="panel-title">Top <span>Candidates</span> Ranking</div><div class="panel-sub" id="topCandidatesSummary">Ranking based on latest resume analyses</div></div>
+      <select class="form-select" id="candidateRoleFilter" style="width:200px"><option value="all">All Roles</option><option value="frontend">Frontend</option><option value="backend">Backend</option><option value="data">Data</option></select>
+    </div>
+    <div class="grid-2">
+      <div class="card mb-4"><div class="card-title">Ranking Chart</div><div class="chart-container" style="height:220px"><canvas id="rankChart"></canvas></div></div>
+      <div class="card mb-4"><div class="card-title">Score Distribution</div><div class="chart-container" style="height:220px"><canvas id="distChart"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb-4">Top Ranked Candidates</div>
+      <div id="topCandidatesList"></div>
+    </div>
+  </div>
+
+  <!-- ── NOTIFICATIONS ── -->
+  <div class="panel" id="panel-notifications">
+    <div class="panel-header flex-between">
+      <div><div class="panel-title"><span>Notifications</span></div><div class="panel-sub" id="notificationsSummary">Loading notifications...</div></div>
+      <button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark All Read</button>
+    </div>
+    <div class="card" id="notificationsCard">
+      <div id="notificationsList"></div>
+      <div id="notificationsEmpty" class="notif-empty" hidden>No notifications yet. Run Resume Analyzer or update your profile to see activity here.</div>
+    </div>
+  </div>
+
+  <!-- ── ADMIN PANEL ── -->
+  <div class="panel" id="panel-admin">
+    <div class="panel-header"><div class="panel-title">Admin <span>Panel</span></div><div class="panel-sub">Platform management and analytics</div></div>
+    <div class="grid-4 mb-4">
+      <div class="admin-stat"><div class="admin-stat-icon" style="background:rgba(59,130,246,0.15)">👥</div><div><div id="adminTotalStudents" style="font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:var(--accent)">0</div><div style="font-size:12px;color:var(--muted)">Total Students</div></div></div>
+      <div class="admin-stat"><div class="admin-stat-icon" style="background:rgba(16,185,129,0.15)">🏢</div><div><div id="adminTotalCompanies" style="font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:var(--green)">0</div><div style="font-size:12px;color:var(--muted)">Companies</div></div></div>
+      <div class="admin-stat"><div class="admin-stat-icon" style="background:rgba(245,158,11,0.15)">💼</div><div><div id="adminActiveJobs" style="font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:var(--yellow)">0</div><div style="font-size:12px;color:var(--muted)">Active Jobs</div></div></div>
+      <div class="admin-stat"><div class="admin-stat-icon" style="background:rgba(139,92,246,0.15)">📨</div><div><div id="adminTotalApplications" style="font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:var(--accent3)">0</div><div style="font-size:12px;color:var(--muted)">Applications</div></div></div>
+    </div>
+    <div class="grid-2 mb-4">
+      <div class="card"><div class="card-title">Platform Growth</div><div class="chart-container" style="height:200px"><canvas id="growthChart"></canvas></div></div>
+      <div class="card"><div class="card-title">Recent Activity</div><div id="adminRecentActivity" style="display:flex;flex-direction:column;gap:8px;margin-top:6px;max-height:200px;overflow-y:auto"></div></div>
+    </div>
+    <div class="card">
+      <div class="flex-between mb-4"><div class="card-title">User Management</div><div class="flex-gap"><button class="btn btn-primary btn-sm">+ Add User</button><button class="btn btn-outline btn-sm">Export CSV</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>User</th><th>Role</th><th>Email</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead><tbody id="adminUsersTable"></tbody></table></div>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<!-- ══════ PROFILE MODAL ══════ -->
+<div class="overlay" id="profileOverlay" onclick="closeProfileModal(event)">
+  <div class="popup" onclick="event.stopPropagation()">
+    <div class="popup-header">
+      <div class="popup-title">Edit Profile</div>
+      <button class="popup-close" onclick="closeProfileModal()">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+      <div id="modalAvatar" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent3),var(--accent));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;flex-shrink:0">AK</div>
+      <div>
+        <div id="modalName" style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px">Loading...</div>
+        <div id="modalSub" style="color:var(--muted);font-size:13px">Student</div>
+        <input id="profilePhotoInput" type="file" accept="image/*" hidden onchange="handleProfilePhotoSelected(event)">
+        <div id="profilePhotoStatus" class="profile-photo-status">Tap the avatar or use Change Photo to upload your picture.</div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="showToast('Upload photo dialog opened')">📷 Change Photo</button>
+      </div>
+    </div>
+    <div class="grid-2" id="pf-student-name-row">
+      <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="pf-fname"></div>
+      <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="pf-lname"></div>
+    </div>
+    <div class="grid-2" id="pf-company-main-row" hidden>
+      <div class="form-group"><label class="form-label">Company Name</label><input class="form-input" id="pf-company"></div>
+      <div class="form-group"><label class="form-label">Username</label><input class="form-input" id="pf-username-company"></div>
+    </div>
+    <div class="grid-2" id="pf-student-main-row">
+      <div class="form-group"><label class="form-label">Username</label><input class="form-input" id="pf-username"></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="pf-phone"></div>
+    </div>
+    <div class="grid-2" id="pf-company-contact-row" hidden>
+      <div class="form-group"><label class="form-label">Industry</label><input class="form-input" id="pf-industry"></div>
+      <div class="form-group"><label class="form-label">HR Contact Name</label><input class="form-input" id="pf-hrname"></div>
+    </div>
+    <div class="grid-2" id="pf-student-academic-row">
+      <div class="form-group"><label class="form-label">University / College</label><input class="form-input" id="pf-uni"></div>
+      <div class="form-group"><label class="form-label">Degree</label><input class="form-input" id="pf-degree"></div>
+    </div>
+    <div class="grid-2" id="pf-student-extra-row">
+      <div class="form-group"><label class="form-label">Graduation Year</label><input class="form-input" id="pf-year"></div>
+      <div class="form-group"><label class="form-label">LinkedIn</label><input class="form-input" id="pf-li" placeholder="linkedin.com/in/yourname"></div>
+    </div>
+    <div class="grid-2" id="pf-company-extra-row" hidden>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="pf-phone-company"></div>
+      <div class="form-group"><label class="form-label">LinkedIn</label><input class="form-input" id="pf-li-company" placeholder="linkedin.com/company/yourcompany"></div>
+    </div>
+    <div class="form-group" id="pf-student-github-row">
+      <label class="form-label">GitHub</label>
+      <input class="form-input" id="pf-gh" placeholder="github.com/yourname">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Bio</label>
+      <textarea class="form-textarea" id="pf-bio" style="min-height:80px" placeholder="Tell us about yourself..."></textarea>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button class="btn btn-primary" id="profileSaveBtn" style="flex:1" type="button" onclick="saveProfile()">Save Changes</button>
+      <button class="btn btn-outline" style="flex:1" onclick="closeProfileModal()">Cancel</button>
+    </div>
+    <div class="section-divider"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline btn-sm" style="flex:1" onclick="showToast('Reset email sent 📧')">🔑 Change Password</button>
+      <button class="btn btn-danger btn-sm" style="flex:1" onclick="showToast('Deletion request sent')">🗑 Delete Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ CHANGE PASSWORD MODAL ══════ -->
+<div class="overlay" id="changePasswordOverlay" onclick="closeChangePasswordModal(event)">
+  <div class="popup" onclick="event.stopPropagation()">
+    <div class="popup-header">
+      <div class="popup-title">Change Password</div>
+      <button class="popup-close" onclick="closeChangePasswordModal()">✕</button>
+    </div>
+    <div style="color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:20px">
+      Enter your old password first, then set a new password for your account.
+    </div>
+    <div class="form-group">
+      <label class="form-label">Old Password</label>
+      <input class="form-input" id="cp-old-password" type="password" placeholder="Enter your current password">
+    </div>
+    <div class="form-group">
+      <label class="form-label">New Password</label>
+      <input class="form-input" id="cp-new-password" type="password" placeholder="Enter a new password">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Confirm New Password</label>
+      <input class="form-input" id="cp-confirm-password" type="password" placeholder="Re-enter your new password">
+    </div>
+    <div id="cp-error" style="min-height:18px;color:var(--red);font-size:12px;margin-bottom:16px"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" id="changePasswordBtn" style="flex:1" type="button" onclick="saveNewPassword()">Update Password</button>
+      <button class="btn btn-outline" style="flex:1" type="button" onclick="closeChangePasswordModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;font-size:13.5px;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,0.4);transform:translateY(80px);opacity:0;transition:all .3s;z-index:3000;display:flex;align-items:center;gap:10px">
+  <span id="toast-msg"></span>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

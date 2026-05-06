@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Powered Placement Management System - Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body.login-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(6, 182, 212, 0.18), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.22), transparent 36%),
+    linear-gradient(180deg, #050a14 0%, #0a1020 100%);
+  display: block;
+}
+
+.auth-shell {
+  width: min(560px, 100%);
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-panel {
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card-extended {
+  width: 100%;
+  max-width: 520px;
+  padding: 32px;
+  background: rgba(15, 27, 49, 0.94);
+  border: 1px solid rgba(30, 47, 80, 0.9);
+  border-radius: 28px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.32);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.auth-brand-copy {
+  min-width: 0;
+}
+
+.auth-brand-title {
+  font-family: "DM Sans", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.auth-brand-sub {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
+.tab {
+  border: 0;
+  background: transparent;
+}
+
+.tab-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.tab-row .tab {
+  width: 100%;
+}
+
+.auth-headline {
+  margin: 24px 0 8px;
+}
+
+.auth-title {
+  margin-bottom: 6px;
+}
+
+.auth-mode-panel[hidden] {
+  display: none !important;
+}
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.otp-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.otp-row .btn {
+  min-width: 128px;
+}
+
+.status-text {
+  min-height: 20px;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.status-text.success {
+  color: var(--green);
+}
+
+.status-text.error {
+  color: #fca5a5;
+}
+
+.field-hint {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.otp-guide {
+  margin: 12px 0 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(59, 130, 246, 0.16);
+  background: rgba(17, 26, 46, 0.72);
+  color: var(--sub);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.auth-note {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+@media (max-width: 980px) {
+  .auth-shell {
+    padding: 20px;
+  }
+
+  .auth-grid,
+  .otp-row {
+    grid-template-columns: 1fr;
+  }
+
+  .otp-row .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-card-extended {
+    padding: 22px;
+    border-radius: 22px;
+  }
+
+  .auth-shell {
+    padding: 14px;
+  }
+}
+</style>
+</head>
+<body class="login-page">
+<main class="auth-shell">
+  <section class="auth-panel">
+    <div class="auth-card auth-card-extended">
+      <div class="auth-brand">
+        <div class="logo-icon" aria-hidden="true">
+          <svg class="logo-mark" viewBox="0 0 48 48" fill="none" focusable="false">
+            <path d="M14 35L24 12L34 35" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18.5 27H29.5" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+            <path d="M10.5 18.5C15 13.2 21.7 10.7 30.2 11.6C35.1 12.1 38.6 13.5 41.2 15.7" stroke="#DFF7FF" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="39.8" cy="15.5" r="2.8" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="auth-brand-copy">
+          <div class="auth-brand-title">AI Powered Placement Management System</div>
+          <div class="auth-brand-sub">Choose your portal, then log in or create an account.</div>
+        </div>
+      </div>
+
+      <div class="tabs tab-row" id="portalTabs">
+        <button class="tab active" type="button" data-role="student">Student</button>
+        <button class="tab" type="button" data-role="company">Company</button>
+      </div>
+
+      <div class="auth-headline">
+        <div class="auth-title" id="authTitle">Welcome back</div>
+        <div class="auth-sub" id="authSub">Use your student account to continue to the dashboard.</div>
+      </div>
+
+      <div class="tabs tab-row" id="modeTabs">
+        <button class="tab active" type="button" data-mode="login">Login</button>
+        <button class="tab" type="button" data-mode="register">Register</button>
+      </div>
+
+      <section class="auth-mode-panel" id="loginPanel">
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="loginIdentifier">Username or Email</label>
+            <input class="form-input" id="loginIdentifier" type="text" autocomplete="username" placeholder="Enter username or email" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input class="form-input" id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
+          </div>
+
+          <button class="btn btn-primary w-full" id="loginSubmitBtn" type="submit">Login</button>
+          <div class="status-text" id="loginStatus"></div>
+        </form>
+      </section>
+
+      <section class="auth-mode-panel" id="registerPanel" hidden>
+        <form id="registerForm">
+          <div class="auth-grid" id="studentFields">
+            <div class="form-group" style="grid-column:1 / -1">
+              <label class="form-label" for="registerName">Full Name</label>
+              <input class="form-input" id="registerName" type="text" autocomplete="name" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="registerUniversity">University</label>
+              <input class="form-input" id="registerUniversity" type="text" placeholder="College or university name">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="registerDegree">Degree</label>
+              <input class="form-input" id="registerDegree" type="text" placeholder="B.Tech, MBA, BCA">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="registerGraduationYear">Graduation Year</label>
+              <input class="form-input" id="registerGraduationYear" type="text" placeholder="2027">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="registerGithub">GitHub URL</label>
+              <input class="form-input" id="registerGithub" type="url" placeholder="https://github.com/username">
+            </div>
+            <div class="form-group" style="grid-column:1 / -1">
+              <label class="form-label" for="registerLinkedin">LinkedIn URL</label>
+              <input class="form-input" id="registerLinkedin" type="url" placeholder="https://linkedin.com/in/username">
+            </div>
+          </div>
+
+          <div class="auth-grid" id="companyFields" hidden>
+            <div class="form-group">
+              <label class="form-label" for="registerCompanyName">Company Name</label>
+              <input class="form-input" id="registerCompanyName" type="text" placeholder="Company or organization name">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="registerHrContact">Primary Contact Name</label>
+              <input class="form-input" id="registerHrContact" type="text" placeholder="Recruiter or HR contact name">
+            </div>
+            <div class="form-group" style="grid-column:1 / -1">
+              <label class="form-label" for="registerIndustry">Industry</label>
+              <input class="form-input" id="registerIndustry" type="text" placeholder="Software, Finance, Healthcare">
+            </div>
+          </div>
+
+          <div class="auth-grid">
+            <div class="form-group">
+              <label class="form-label" for="registerUsername">Username</label>
+              <input class="form-input" id="registerUsername" type="text" autocomplete="username" placeholder="Choose a username" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="registerPassword">Password</label>
+              <input class="form-input" id="registerPassword" type="password" autocomplete="new-password" placeholder="Minimum 8 characters" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="registerEmail">Email</label>
+              <input class="form-input" id="registerEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+              <div class="field-hint">Enter your full email address here.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="registerPhone">Mobile Number</label>
+              <input class="form-input" id="registerPhone" type="tel" autocomplete="tel" placeholder="+91 9876543210" required>
+              <div class="field-hint">Enter your full mobile number here.</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="registerBio">Short Bio</label>
+            <textarea class="form-textarea" id="registerBio" placeholder="Share a short summary about yourself or your company."></textarea>
+          </div>
+
+          <div class="auth-divider">OTP Verification</div>
+          <div class="otp-guide">
+            First enter your full email address and mobile number above, then click the send buttons.
+            The fields below accept only 6 digit OTP codes.
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="registerEmailOtp">Email OTP (6 digits)</label>
+            <div class="otp-row">
+              <input class="form-input" id="registerEmailOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required>
+              <button class="btn btn-outline" id="sendEmailOtpBtn" type="button">Send Email OTP</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="registerMobileOtp">Mobile OTP (6 digits)</label>
+            <div class="otp-row">
+              <input class="form-input" id="registerMobileOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required>
+              <button class="btn btn-outline" id="sendMobileOtpBtn" type="button">Send Mobile OTP</button>
+            </div>
+            <div class="field-hint">Send both OTPs, enter the 6 digit codes, then create your account.</div>
+          </div>
+
+          <button class="btn btn-primary w-full" id="registerSubmitBtn" type="submit">Create Account</button>
+          <div class="status-text" id="registerStatus"></div>
+        </form>
+      </section>
+
+      <div class="auth-note" id="authNote">
+        Student mode is selected. Switch to Company if you are managing hiring and applicant review.
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const API_BASE = window.location.origin;
+  const SESSION_KEY = "smartats_session";
+  const state = { role: "student", mode: "login" };
+  const otpPattern = /^\d{6}$/;
+
+  const byId = (id) => document.getElementById(id);
+
+  const normalizePhoneInput = (value) => {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    const digits = raw.replace(/\D/g, "");
+    if (!digits) return raw;
+    if (raw.startsWith("+")) return `+${digits}`;
+    if (digits.length === 10) return `+91${digits}`;
+    if (digits.length >= 7 && digits.length <= 15) return `+${digits}`;
+    return raw;
+  };
+
+  const focusField = (id) => {
+    const el = byId(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => el.focus(), 120);
+  };
+
+  const setStatus = (id, message, type = "") => {
+    const el = byId(id);
+    if (!el) return;
+    el.textContent = message || "";
+    el.classList.toggle("success", type === "success");
+    el.classList.toggle("error", type === "error");
+  };
+
+  const setButtonState = (button, isLoading, loadingText) => {
+    if (!button) return;
+    if (!button.dataset.defaultText) button.dataset.defaultText = button.textContent;
+    button.disabled = isLoading;
+    button.textContent = isLoading ? loadingText : button.dataset.defaultText;
+  };
+
+  const formatError = (payload) => {
+    if (Array.isArray(payload?.errors) && payload.errors.length) {
+      return payload.errors.join(" ");
+    }
+    return payload?.message || "Request failed";
+  };
+
+  const request = async (path, options = {}) => {
+    const response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(formatError(data));
+    }
+    return data;
+  };
+
+  const saveSessionAndRedirect = (data, successMessageId) => {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      token: data.token,
+      user: data.user,
+    }));
+    setStatus(successMessageId, "Success. Opening dashboard...", "success");
+    window.setTimeout(() => {
+      window.location.replace("index.html");
+    }, 250);
+  };
+
+  const updateRoleUI = () => {
+    const isCompany = state.role === "company";
+
+    document.querySelectorAll("#portalTabs .tab").forEach((button) => {
+      button.classList.toggle("active", button.dataset.role === state.role);
+    });
+
+    byId("studentFields").hidden = isCompany;
+    byId("companyFields").hidden = !isCompany;
+    byId("registerName").required = !isCompany;
+    byId("registerCompanyName").required = isCompany;
+
+    byId("authTitle").textContent = state.mode === "login" ? "Welcome back" : "Create your account";
+    byId("authSub").textContent = isCompany
+      ? "Use your company account to manage jobs and applicants."
+      : "Use your student account to continue to the dashboard.";
+    byId("authNote").textContent = isCompany
+      ? "Company mode is selected. Register here if you are posting roles and reviewing applicants."
+      : "Student mode is selected. Switch to Company if you are managing hiring and applicant review.";
+  };
+
+  const updateModeUI = () => {
+    document.querySelectorAll("#modeTabs .tab").forEach((button) => {
+      button.classList.toggle("active", button.dataset.mode === state.mode);
+    });
+
+    byId("loginPanel").hidden = state.mode !== "login";
+    byId("registerPanel").hidden = state.mode !== "register";
+    updateRoleUI();
+    setStatus("loginStatus", "");
+    setStatus("registerStatus", "");
+  };
+
+  const currentRegisterPayload = () => {
+    const isCompany = state.role === "company";
+
+    const payload = {
+      role: state.role,
+      username: byId("registerUsername").value.trim(),
+      email: byId("registerEmail").value.trim(),
+      password: byId("registerPassword").value,
+      phone: normalizePhoneInput(byId("registerPhone").value),
+      emailOtp: byId("registerEmailOtp").value.trim(),
+      mobileOtp: byId("registerMobileOtp").value.trim(),
+      bio: byId("registerBio").value.trim(),
+    };
+
+    if (isCompany) {
+      payload.companyName = byId("registerCompanyName").value.trim();
+      payload.hrContactName = byId("registerHrContact").value.trim();
+      payload.industry = byId("registerIndustry").value.trim();
+      payload.name = payload.hrContactName || payload.companyName;
+    } else {
+      payload.name = byId("registerName").value.trim();
+      payload.university = byId("registerUniversity").value.trim();
+      payload.degree = byId("registerDegree").value.trim();
+      payload.graduationYear = byId("registerGraduationYear").value.trim();
+      payload.linkedinUrl = byId("registerLinkedin").value.trim();
+      payload.githubUrl = byId("registerGithub").value.trim();
+    }
+
+    return payload;
+  };
+
+  const handleSendOtp = async (type) => {
+    const isEmail = type === "email";
+    let value = isEmail ? byId("registerEmail").value.trim() : normalizePhoneInput(byId("registerPhone").value);
+    const button = byId(isEmail ? "sendEmailOtpBtn" : "sendMobileOtpBtn");
+    const otpInput = byId(isEmail ? "registerEmailOtp" : "registerMobileOtp");
+
+    if (!isEmail) {
+      byId("registerPhone").value = value;
+    }
+
+    if (!value) {
+      setStatus("registerStatus", `Enter your ${isEmail ? "email" : "mobile number"} in the field above first. The box below is only for the 6 digit OTP.`, "error");
+      focusField(isEmail ? "registerEmail" : "registerPhone");
+      return;
+    }
+
+    setButtonState(button, true, "Sending...");
+    setStatus("registerStatus", "");
+
+    try {
+      const data = await request("/api/auth/send-otp", {
+        method: "POST",
+        body: JSON.stringify({ type, value }),
+      });
+      setStatus("registerStatus", data.message || "OTP sent successfully.", "success");
+      if (otpInput) otpInput.focus();
+    } catch (error) {
+      setStatus("registerStatus", error.message || "Unable to send OTP.", "error");
+    } finally {
+      setButtonState(button, false, "");
+    }
+  };
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+
+    const submitButton = byId("loginSubmitBtn");
+    setButtonState(submitButton, true, "Logging in...");
+    setStatus("loginStatus", "");
+
+    try {
+      const data = await request("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          identifier: byId("loginIdentifier").value.trim(),
+          password: byId("loginPassword").value,
+          role: state.role,
+        }),
+      });
+      saveSessionAndRedirect(data, "loginStatus");
+    } catch (error) {
+      setStatus("loginStatus", error.message || "Login failed.", "error");
+    } finally {
+      setButtonState(submitButton, false, "");
+    }
+  };
+
+  const handleRegister = async (event) => {
+    event.preventDefault();
+
+    const payload = currentRegisterPayload();
+    const submitButton = byId("registerSubmitBtn");
+
+    if (state.role === "student" && !payload.name) {
+      setStatus("registerStatus", "Full name is required for student registration.", "error");
+      return;
+    }
+
+    if (state.role === "company" && !payload.companyName) {
+      setStatus("registerStatus", "Company name is required for company registration.", "error");
+      return;
+    }
+
+    if (!otpPattern.test(payload.emailOtp)) {
+      setStatus("registerStatus", "Email OTP must be a 6 digit code.", "error");
+      return;
+    }
+
+    if (!otpPattern.test(payload.mobileOtp)) {
+      setStatus("registerStatus", "Mobile OTP must be a 6 digit code.", "error");
+      return;
+    }
+
+    setButtonState(submitButton, true, "Creating...");
+    setStatus("registerStatus", "");
+
+    try {
+      const data = await request("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      saveSessionAndRedirect(data, "registerStatus");
+    } catch (error) {
+      setStatus("registerStatus", error.message || "Registration failed.", "error");
+    } finally {
+      setButtonState(submitButton, false, "");
+    }
+  };
+
+  const bindTabs = () => {
+    document.querySelectorAll("#portalTabs .tab").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.role = button.dataset.role || "student";
+        updateRoleUI();
+      });
+    });
+
+    document.querySelectorAll("#modeTabs .tab").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.mode = button.dataset.mode || "login";
+        updateModeUI();
+      });
+    });
+  };
+
+  const bindOtpInputs = () => {
+    ["registerEmailOtp", "registerMobileOtp"].forEach((id) => {
+      const input = byId(id);
+      if (!input) return;
+      input.addEventListener("input", () => {
+        input.value = String(input.value || "").replace(/\D/g, "").slice(0, 6);
+      });
+    });
+  };
+
+  const bootstrap = () => {
+    try {
+      const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (existing?.token) {
+        window.location.replace("index.html");
+        return;
+      }
+    } catch (_) {
+      localStorage.removeItem(SESSION_KEY);
+    }
+
+    bindTabs();
+    bindOtpInputs();
+    byId("loginForm").addEventListener("submit", handleLogin);
+    byId("registerForm").addEventListener("submit", handleRegister);
+    byId("sendEmailOtpBtn").addEventListener("click", () => handleSendOtp("email"));
+    byId("sendMobileOtpBtn").addEventListener("click", () => handleSendOtp("mobile"));
+    updateModeUI();
+  };
+
+  bootstrap();
+})();
+</script>
+</body>
+</html>
